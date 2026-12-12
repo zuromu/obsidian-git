@@ -207,4 +207,24 @@ describe("SplitDiffView", () => {
         await view.updateRefEditors();
         expect(gitShow).toHaveBeenCalledTimes(3);
     });
+
+    it("shows the file name in the view title on desktop", async () => {
+        const titleEl = { textContent: "" };
+        const view = Object.create(SplitDiffView.prototype) as SplitDiffView;
+        Object.assign(view, {
+            leaf: { view: { titleEl } },
+            createMergeView: vi.fn().mockResolvedValue(undefined),
+        });
+
+        await view.setState(
+            {
+                aFile: "note.md",
+                aRef: "HEAD",
+                bFile: "folder/note.md",
+            },
+            {} as never
+        );
+
+        expect(titleEl.textContent).toBe("Diff: note  (Working Tree)");
+    });
 });
